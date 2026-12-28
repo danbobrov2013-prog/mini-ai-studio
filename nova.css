@@ -1,0 +1,9 @@
+:root{--bg-app:#f7f8fc;--bg-surface:#fff;--bg-subtle:#eceef8;--bg-elevated:#fff;--bg-stage:#eceef6}
+:root[data-theme=dark]{--bg-app:#12131a;--bg-surface:#1b1d27;--bg-subtle:#252836;--bg-elevated:#20222e;--bg-stage:#0d0e14}
+.composer{border-radius:24px;box-shadow:0 8px 30px rgba(50,50,130,.12)}
+.btn{border-radius:999px}
+.nova-bar{display:flex;gap:8px;align-items:center;overflow-x:auto;padding:4px 2px 10px}
+.nova-bar button{flex:none;display:grid;text-align:left;padding:7px 14px;border-radius:14px;border:1px solid rgba(120,120,160,.3);background:var(--bg-surface);color:var(--text-primary);font:inherit;font-size:13px;cursor:pointer}
+.nova-bar small{color:var(--text-muted);font-size:11px}
+.nova-bar button[aria-pressed=true]{border-color:#5b4cf0;box-shadow:0 0 0 2px #5b4cf0}
+.nova-bar span{flex:none;font-size:12px;color:var(--text-muted)}
