@@ -28,6 +28,9 @@ jobs:
         run: |
           mkdir -p dist
           cp index.html styles.css templates.js app.js dist/
+          cp nova.js nova.css dist/
+          sed -i 's/Искра AI/Nova AI/g; s/Искра/Nova/g' dist/index.html dist/app.js dist/templates.js
+          sed -i 's|</head>|<link rel="stylesheet" href="nova.css"></head>|; s|<script src="app.js"></script>|<script src="app.js"></script><script src="nova.js"></script>|' dist/index.html
 
       - name: Setup Pages
         uses: actions/configure-pages@v5
