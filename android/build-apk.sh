@@ -33,6 +33,9 @@ rm -rf "${BUILD_DIR}"
 mkdir -p "${ASSETS_DIR}" "${BUILD_DIR}/gen" "${BUILD_DIR}/classes" "${BUILD_DIR}/dex" "${BUILD_DIR}/compiled-res"
 
 cp "${ROOT_DIR}/index.html" "${ROOT_DIR}/styles.css" "${ROOT_DIR}/templates.js" "${ROOT_DIR}/app.js" "${ASSETS_DIR}/"
+cp "${ROOT_DIR}/nova.js" "${ROOT_DIR}/nova.css" "${ASSETS_DIR}/"
+sed -i 's/Искра AI/Nova AI/g; s/Искра/Nova/g' "${ASSETS_DIR}/index.html" "${ASSETS_DIR}/app.js" "${ASSETS_DIR}/templates.js"
+sed -i 's|</head>|<link rel="stylesheet" href="nova.css"></head>|; s|<script src="app.js"></script>|<script src="app.js"></script><script src="nova.js"></script>|' "${ASSETS_DIR}/index.html"
 
 echo "[2/6] Компиляция ресурсов (aapt2 compile)..."
 "${BUILD_TOOLS}/aapt2" compile --dir "${SCRIPT_DIR}/res" -o "${BUILD_DIR}/compiled-res.zip"
