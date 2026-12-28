@@ -4,3 +4,9 @@ Thumbs.db
 .env.*
 *.log
 node_modules/
+
+# Android build artifacts & keys (never commit secrets!)
+android/build/
+*.apk
+*.keystore
+*.jks

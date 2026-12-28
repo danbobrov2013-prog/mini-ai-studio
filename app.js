@@ -224,6 +224,9 @@
     try {
       localStorage.setItem(STORAGE_KEYS.theme, theme);
     } catch {}
+    if (window.AndroidBridge && typeof window.AndroidBridge.setTheme === "function") {
+      window.AndroidBridge.setTheme(theme);
+    }
   }
 
   function updateHeader() {
@@ -723,6 +726,10 @@
       showToast("Сначала создай сайт");
       return;
     }
+    if (window.AndroidBridge && typeof window.AndroidBridge.copyText === "function") {
+      window.AndroidBridge.copyText(currentHtml);
+      return;
+    }
     try {
       await navigator.clipboard.writeText(currentHtml);
       showToast("HTML скопирован");
@@ -731,10 +738,14 @@
     }
   });
 
-  // Открыть в новой вкладке
+  // Открыть в новой вкладке (в APK — поделиться HTML-кодом)
   el.openTabBtn.addEventListener("click", () => {
     if (!currentHtml) {
       showToast("Сначала создай сайт");
+      return;
+    }
+    if (window.AndroidBridge && typeof window.AndroidBridge.shareHtml === "function") {
+      window.AndroidBridge.shareHtml(currentHtml, "index.html");
       return;
     }
     const blob = new Blob([currentHtml], { type: "text/html;charset=utf-8" });
@@ -743,10 +754,14 @@
     setTimeout(() => URL.revokeObjectURL(url), 10000);
   });
 
-  // Скачать index.html
+  // Скачать index.html (в APK — системный диалог сохранения файла)
   el.downloadHtmlBtn.addEventListener("click", () => {
     if (!currentHtml) {
       showToast("Сначала создай сайт");
+      return;
+    }
+    if (window.AndroidBridge && typeof window.AndroidBridge.saveHtml === "function") {
+      window.AndroidBridge.saveHtml(currentHtml, "index.html");
       return;
     }
     const blob = new Blob([currentHtml], { type: "text/html;charset=utf-8" });
