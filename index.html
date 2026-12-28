@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Искра AI — твой личный ИИ-конструктор сайтов</title>
+  <meta name="description" content="Простой и дружелюбный ИИ-ассистент, который общается в чате и создаёт лёгкие сайты с живым предпросмотром. Работает сразу в демо-режиме или через Gemini API." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f766e'/%3E%3Cpath d='M16 6l2.5 6.8L25 15l-6.5 2.2L16 24l-2.5-6.8L7 15l6.5-2.2L16 6z' fill='%23fff'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Верхняя панель -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z" />
+              <path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16z" />
+            </svg>
+          </span>
+          <span class="brand-title" id="brand-title">Искра AI</span>
+        </div>
+
+        <button class="mode-chip" id="mode-indicator" type="button" title="Открыть настройки ИИ">
+          <span class="status-dot" id="mode-dot"></span>
+          <span id="mode-label">Демо-режим</span>
+        </button>
+      </div>
+
+      <div class="mobile-view-switch" role="tablist" aria-label="Переключение панели">
+        <button class="mobile-tab active" data-mobile-pane="chat" role="tab" aria-selected="true" type="button">Чат</button>
+        <button class="mobile-tab" data-mobile-pane="workspace" role="tab" aria-selected="false" type="button">Сайт</button>
+      </div>
+
+      <div class="topbar-right">
+        <button class="icon-btn" id="new-chat-btn" type="button" title="Новый чат" aria-label="Новый чат">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 5v14M5 12h14" />
+          </svg>
+        </button>
+        <button class="icon-btn" id="theme-toggle-btn" type="button" title="Переключить тему" aria-label="Переключить тему">
+          <svg class="icon-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+          </svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+          </svg>
+        </button>
+        <button class="btn btn-secondary" id="settings-open-btn" type="button">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3" />
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+          </svg>
+          <span>Настройки</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Основная рабочая область -->
+    <main class="main-grid" data-active-pane="chat">
+      <!-- Левая панель: чат с ИИ -->
+      <section class="pane chat-pane" aria-label="Чат с ИИ">
+        <div class="chat-scroll" id="chat-messages">
+          <!-- Стартовое состояние -->
+          <div class="welcome-block" id="welcome-block">
+            <h1 class="welcome-title">Соберём твой первый сайт</h1>
+            <p class="welcome-subtitle">
+              Опиши идею простыми словами. Я сразу сгенерирую HTML, CSS и JavaScript и покажу результат справа.
+              В <strong>Демо-режиме</strong> всё работает без ключа, а в <strong>Настройках</strong> можно подключить Gemini API для любых задач.
+            </p>
+            <div class="prompt-grid" id="starter-prompts">
+              <button class="prompt-card" type="button" data-prompt="Сделай уютный лендинг для кофейни с меню и корзиной">
+                <span class="prompt-card-title">Лендинг кофейни</span>
+                <span class="prompt-card-desc">Меню, фильтры и интерактивный счётчик заказа</span>
+              </button>
+              <button class="prompt-card" type="button" data-prompt="Создай минималистичную визитку программиста с проектами и формой связи">
+                <span class="prompt-card-title">Сайт-визитка</span>
+                <span class="prompt-card-desc">Портфолио, стек навыков и контакты</span>
+              </button>
+              <button class="prompt-card" type="button" data-prompt="Сделай мини-игру кликер с улучшениями и сохранением рекорда">
+                <span class="prompt-card-title">Мини-игра кликер</span>
+                <span class="prompt-card-desc">Апгрейды, комбо-счётчик и сохранение прогресса</span>
+              </button>
+              <button class="prompt-card" type="button" data-prompt="Сделай удобный список задач (to-do) с фильтрами">
+                <span class="prompt-card-title">Список задач</span>
+                <span class="prompt-card-desc">Добавление, отметка и хранение в браузере</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <form class="composer-wrap" id="chat-form">
+          <div class="composer">
+            <textarea
+              id="chat-input"
+              rows="1"
+              placeholder="Например: сделай лендинг для студии музыки..."
+              aria-label="Сообщение для ИИ"
+            ></textarea>
+            <div class="composer-actions">
+              <span class="composer-hint">Enter — отправить</span>
+              <button class="btn btn-stop hidden" id="stop-btn" type="button" title="Остановить генерацию">
+                Стоп
+              </button>
+              <button class="btn btn-primary" id="send-btn" type="submit" aria-label="Отправить сообщение">
+                <span>Отправить</span>
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M5 12h14M13 5l7 7-7 7" />
+                </svg>
+              </button>
+            </div>
+          </div>
+        </form>
+      </section>
+
+      <!-- Правая панель: живое превью и редактор кода -->
+      <section class="pane workspace-pane" aria-label="Предпросмотр и код сайта">
+        <div class="workspace-toolbar">
+          <div class="segmented" role="tablist" aria-label="Режим просмотра">
+            <button class="seg-btn active" id="tab-preview" role="tab" aria-selected="true" type="button">Превью</button>
+            <button class="seg-btn" id="tab-code" role="tab" aria-selected="false" type="button">Код</button>
+          </div>
+
+          <div class="toolbar-group" id="preview-controls">
+            <button class="icon-btn active" id="vp-desktop-btn" type="button" title="Десктоп" aria-label="Вид на компьютере">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="3" width="20" height="14" rx="2" />
+                <path d="M8 21h8M12 17v4" />
+              </svg>
+            </button>
+            <button class="icon-btn" id="vp-mobile-btn" type="button" title="Телефон" aria-label="Вид на телефоне">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="6" y="2" width="12" height="20" rx="2" />
+                <path d="M12 18h.01" />
+              </svg>
+            </button>
+            <button class="icon-btn" id="reload-preview-btn" type="button" title="Перезагрузить превью" aria-label="Перезагрузить превью">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 12a9 9 0 1 1-2.64-6.36L21 8" />
+                <path d="M21 3v5h-5" />
+              </svg>
+            </button>
+          </div>
+
+          <div class="toolbar-group">
+            <button class="btn btn-ghost hidden" id="apply-code-btn" type="button" title="Применить правки из редактора">
+              Применить
+            </button>
+            <button class="btn btn-ghost" id="copy-code-btn" type="button" title="Скопировать HTML">
+              Копировать
+            </button>
+            <button class="btn btn-ghost" id="open-tab-btn" type="button" title="Открыть в новой вкладке">
+              Открыть
+            </button>
+            <button class="btn btn-secondary btn-sm" id="download-html-btn" type="button" title="Скачать index.html">
+              Скачать HTML
+            </button>
+          </div>
+        </div>
+
+        <div class="workspace-body">
+          <!-- Превью -->
+          <div class="preview-stage" id="preview-stage">
+            <div class="preview-empty" id="preview-empty">
+              <div class="empty-illustration" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="4" width="18" height="16" rx="2" />
+                  <path d="M3 9h18M7 6.5h.01M10 6.5h.01" />
+                </svg>
+              </div>
+              <p class="empty-title">Здесь появится твой сайт</p>
+              <p class="empty-desc">Напиши запрос в чате или выбери один из шаблонов слева.</p>
+            </div>
+            <div class="frame-shell hidden" id="frame-shell">
+              <iframe
+                id="preview-frame"
+                title="Живой предпросмотр созданного сайта"
+                sandbox="allow-scripts"
+              ></iframe>
+            </div>
+          </div>
+
+          <!-- Редактор кода -->
+          <div class="code-stage hidden" id="code-stage">
+            <div class="code-meta">
+              <span>index.html</span>
+              <span id="code-stats">0 строк · 0 символов</span>
+            </div>
+            <textarea
+              id="code-editor"
+              spellcheck="false"
+              placeholder="Сгенерированный HTML/CSS/JS код появится здесь. Его можно редактировать вручную и нажимать «Применить»."
+              aria-label="Редактор HTML-кода"
+            ></textarea>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Модальное окно настроек -->
+  <div class="modal-backdrop hidden" id="settings-modal" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="settings-title">Настройки ИИ</h2>
+        <button class="icon-btn" id="settings-close-btn" type="button" aria-label="Закрыть настройки">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 6L6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <form class="modal-body" id="settings-form">
+        <div class="field">
+          <label for="ai-name-input">Имя твоего ИИ</label>
+          <input id="ai-name-input" type="text" maxlength="32" placeholder="Искра AI" />
+        </div>
+
+        <div class="field">
+          <label>Режим работы</label>
+          <div class="radio-cards">
+            <label class="radio-card">
+              <input type="radio" name="ai-mode" value="demo" checked />
+              <span class="radio-card-content">
+                <strong>Демо-режим</strong>
+                <small>Работает сразу без API-ключа. Создаёт и меняет готовые шаблоны сайтов.</small>
+              </span>
+            </label>
+            <label class="radio-card">
+              <input type="radio" name="ai-mode" value="gemini" />
+              <span class="radio-card-content">
+                <strong>Gemini API</strong>
+                <small>Настоящий ИИ для любых сайтов, игр, скриптов и вопросов.</small>
+              </span>
+            </label>
+          </div>
+        </div>
+
+        <div class="gemini-settings hidden" id="gemini-settings">
+          <div class="field">
+            <label for="api-key-input">Gemini API ключ</label>
+            <div class="input-with-btn">
+              <input id="api-key-input" type="password" autocomplete="off" placeholder="AIza..." />
+              <button class="btn btn-ghost btn-sm" id="toggle-key-btn" type="button">Показать</button>
+            </div>
+            <p class="field-help">
+              Ключ хранится только в <code>localStorage</code> твоего браузера и никуда не отправляется, кроме Google API.
+              Получить ключ можно в <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">Google AI Studio</a>.
+              <strong>Никогда не публикуй свой ключ на GitHub!</strong>
+            </p>
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="model-select">Модель</label>
+              <select id="model-select">
+                <option value="gemini-helium">gemini-helium (рекомендуем)</option>
+                <option value="gemini-4-neon">gemini-4-neon (быстрая + умная)</option>
+                <option value="gemini-4-carbon">gemini-4-carbon (максимум)</option>
+                <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (лёгкая)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="thinking-select">Уровень рассуждений</label>
+              <select id="thinking-select">
+                <option value="low">low (быстрее)</option>
+                <option value="medium">medium (баланс)</option>
+                <option value="high" selected>high (по умолчанию)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="test-row">
+            <button class="btn btn-secondary btn-sm" id="test-api-btn" type="button">Проверить ключ</button>
+            <span class="test-status" id="test-api-status"></span>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="system-prompt-input">Характер и правила (System Prompt)</label>
+          <textarea id="system-prompt-input" rows="4"></textarea>
+          <p class="field-help">
+            Это главная инструкция, которая определяет, как твой ИИ общается и какие сайты он делает.
+          </p>
+        </div>
+
+        <div class="modal-footer">
+          <button class="btn btn-danger-ghost" id="reset-all-btn" type="button">Сбросить всё</button>
+          <div class="modal-footer-right">
+            <button class="btn btn-ghost" id="settings-cancel-btn" type="button">Отмена</button>
+            <button class="btn btn-primary" type="submit">Сохранить</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Всплывающее уведомление -->
+  <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="templates.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
