@@ -29,7 +29,7 @@ import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 
 /**
- * Основная Activity приложения «Искра AI».
+ * Основная Activity приложения QUANTUM AI.
  * Загружает локальную веб-студию из assets/www/index.html (работает офлайн в Демо-режиме
  * и подключается к Gemini API напрямую при вводе ключа пользователем).
  */
