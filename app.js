@@ -232,8 +232,17 @@
   function updateHeader() {
     el.brandTitle.textContent = settings.aiName || DEFAULT_SETTINGS.aiName;
     const isGeminiReady = settings.mode === "gemini" && settings.apiKey.trim().length > 0;
-    el.modeDot.classList.toggle("live", isGeminiReady);
-    el.modeLabel.textContent = isGeminiReady ? settings.model : "Демо-режим";
+    let localLabel = "";
+    try {
+      if (window.AndroidBridge && typeof AndroidBridge.getModelStatus === "function") {
+        const state = JSON.parse(AndroidBridge.getModelStatus());
+        const nativeReady = typeof AndroidBridge.isLocalEngineAvailable === "function"
+          && AndroidBridge.isLocalEngineAvailable();
+        localLabel = !nativeReady ? "Ошибка движка" : (state.installed ? "Локальная модель" : "Нужна загрузка модели");
+      }
+    } catch (_) { localLabel = "Статус модели недоступен"; }
+    el.modeDot.classList.toggle("live", isGeminiReady || localLabel === "Локальная модель");
+    el.modeLabel.textContent = isGeminiReady ? settings.model : (localLabel || "Демо-режим");
   }
 
   function updateCodeStats() {
