@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <mutex>
 #include <string>
+#include <thread>
 #include <vector>
 
 #define QLOGE(...) __android_log_print(ANDROID_LOG_ERROR, "QUANTUM_AI", __VA_ARGS__)
@@ -100,13 +101,13 @@ Java_com_iskra_studio_NativeEngine_nativeGenerate(JNIEnv * env, jclass, jstring 
     char piece[4096];
     const int max_tokens = 512;
     for (int i = 0; i < max_tokens; ++i) {
-        const llama_token token = llama_sampler_sample(sampler, g_ctx, -1);
+        llama_token token = llama_sampler_sample(sampler, g_ctx, -1);
         if (llama_vocab_is_eog(g_vocab, token)) break;
 
         const int32_t piece_size = llama_token_to_piece(g_vocab, token, piece, sizeof(piece), 0, false);
         if (piece_size > 0) output.append(piece, (size_t) piece_size);
 
-        batch = llama_batch_get_one(const_cast<llama_token *>(&token), 1);
+        batch = llama_batch_get_one(&token, 1);
         if (llama_decode(g_ctx, batch) != 0) break;
     }
     llama_sampler_free(sampler);
