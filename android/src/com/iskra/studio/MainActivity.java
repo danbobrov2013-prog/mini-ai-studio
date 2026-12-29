@@ -27,6 +27,8 @@ import android.widget.Toast;
 
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 /**
  * Основная Activity приложения QUANTUM AI.
@@ -42,6 +44,7 @@ public class MainActivity extends Activity {
     private FrameLayout rootLayout;
     private String pendingSaveHtml = null;
     private ModelStore modelStore;
+    private final ExecutorService aiExecutor = Executors.newSingleThreadExecutor();
 
     @SuppressLint({"SetJavaScriptEnabled", "AddJavascriptInterface"})
     @Override
@@ -298,6 +301,49 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void cancelModelDownload() {
             if (modelStore != null) modelStore.cancelDownload();
+        }
+
+        @JavascriptInterface
+        public boolean isLocalEngineAvailable() {
+            return NativeEngine.isAvailable();
+        }
+
+        @JavascriptInterface
+        public boolean generateLocal(String requestId, String prompt, String systemPrompt) {
+            if (modelStore == null || !modelStore.isInstalled() || !NativeEngine.isAvailable()) return false;
+            aiExecutor.execute(() -> {
+                String result;
+                try {
+                    if (!NativeEngine.isLoaded()) {
+                        String loadResult = NativeEngine.loadModel(modelStore.getModelPath());
+                        if (loadResult == null || !loadResult.startsWith("OK:")) {
+                            throw new IllegalStateException(loadResult != null ? loadResult : "Не удалось загрузить модель.");
+                        }
+                    }
+                    result = NativeEngine.generate(systemPrompt, prompt);
+                    if (result == null || result.startsWith("ERROR:")) {
+                        throw new IllegalStateException(result != null ? result : "Модель не вернула ответ.");
+                    }
+                    final String answer = result;
+                    runOnUiThread(() -> {
+                        if (webView != null) {
+                            webView.evaluateJavascript("window.quantumLocalReply && window.quantumLocalReply("
+                                    + org.json.JSONObject.quote(requestId) + ","
+                                    + org.json.JSONObject.quote(answer) + ",null);", null);
+                        }
+                    });
+                } catch (Throwable error) {
+                    final String message = error.getMessage() != null ? error.getMessage() : "Ошибка локальной генерации.";
+                    runOnUiThread(() -> {
+                        if (webView != null) {
+                            webView.evaluateJavascript("window.quantumLocalReply && window.quantumLocalReply("
+                                    + org.json.JSONObject.quote(requestId) + ",null,"
+                                    + org.json.JSONObject.quote(message) + ");", null);
+                        }
+                    });
+                }
+            });
+            return true;
         }
     }
 }
