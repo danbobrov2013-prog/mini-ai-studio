@@ -518,6 +518,42 @@
     }
   }
 
+  // Native local inference bridge. Requests are completed asynchronously by Android.
+  const localModelRequests = new Map();
+  window.quantumLocalReply = function (requestId, text, error) {
+    const pending = localModelRequests.get(requestId);
+    if (!pending) return;
+    localModelRequests.delete(requestId);
+    clearTimeout(pending.timeout);
+    if (error) pending.reject(new Error(error));
+    else pending.resolve(text || "");
+  };
+
+  function callLocalModel(prompt) {
+    return new Promise((resolve, reject) => {
+      if (!window.AndroidBridge || typeof AndroidBridge.generateLocal !== "function") {
+        reject(new Error("Нативный движок доступен только в Android APK."));
+        return;
+      }
+      const requestId = "qai-" + Date.now() + "-" + Math.random().toString(36).slice(2);
+      const timeout = setTimeout(() => {
+        localModelRequests.delete(requestId);
+        reject(new Error("Локальная генерация превысила лимит ожидания."));
+      }, 300000);
+      localModelRequests.set(requestId, { resolve, reject, timeout });
+      const started = AndroidBridge.generateLocal(
+        requestId,
+        prompt,
+        (settings.systemPrompt || DEFAULT_SYSTEM_PROMPT) + SITE_BUILDER_PROTOCOL + "\n\nОтвечай на русском, если пользователь не попросил другой язык. Не показывай служебные токены."
+      );
+      if (!started) {
+        clearTimeout(timeout);
+        localModelRequests.delete(requestId);
+        reject(new Error("Модель не установлена или нативный движок недоступен."));
+      }
+    });
+  }
+
   /* ============================================================
      Отправка сообщения
      ============================================================ */
@@ -539,6 +575,48 @@
     const pending = appendMessageElement({ role: "assistant", text: "" });
     pending.bubble.innerHTML =
       '<div class="typing-indicator"><span class="typing-dot"></span><span class="typing-dot"></span><span class="typing-dot"></span></div>';
+
+    // Prefer the on-device model whenever the GGUF file and native runtime are present.
+    let localModelReady = false;
+    try {
+      if (window.AndroidBridge && typeof AndroidBridge.getModelStatus === "function"
+          && typeof AndroidBridge.isLocalEngineAvailable === "function"
+          && AndroidBridge.isLocalEngineAvailable()) {
+        localModelReady = !!JSON.parse(AndroidBridge.getModelStatus()).installed;
+      }
+    } catch (_) { localModelReady = false; }
+
+    if (localModelReady) {
+      try {
+        const fullText = await callLocalModel(prompt);
+        const generatedHtml = extractHtmlFromText(fullText);
+        const cleanSummary = fullText
+          .replace(/```html[\\s\\S]*?```/gi, "")
+          .replace(/(<!DOCTYPE html[\\s\\S]*<\\/html>)/i, "")
+          .trim();
+        const finalText = cleanSummary || (generatedHtml
+          ? "Готово! Обновил проект — посмотри результат справа."
+          : "Модель не вернула текстовый ответ.");
+        messages.push({ role: "assistant", text: finalText, html: generatedHtml || null });
+        pending.bubble.innerHTML = renderSafeMarkdown(finalText);
+        if (generatedHtml) {
+          setPreviewHtml(generatedHtml, false);
+          pending.wrapper.appendChild(createArtifactCard(generatedHtml));
+          setWorkspaceTab("preview");
+        }
+        saveState();
+      } catch (err) {
+        const errorText = "Ошибка локальной модели: " + err.message;
+        messages.push({ role: "assistant", text: errorText, isError: true });
+        pending.bubble.className = "msg-error";
+        pending.bubble.textContent = errorText;
+        saveState();
+      } finally {
+        setGenerating(false);
+        scrollChatToBottom();
+      }
+      return;
+    }
 
     const useGemini = settings.mode === "gemini" && settings.apiKey.trim().length > 0;
 
