@@ -25,12 +25,17 @@ public final class NativeEngine {
         if (!AVAILABLE) return "ERROR: native inference library is not packaged in this APK";
         return nativeLoadModel(path);
     }
+    public static String loadAdapter(String path) {
+        if (!AVAILABLE) return "ERROR: local inference engine is unavailable";
+        return nativeLoadAdapter(path);
+    }
     public static String generate(String systemPrompt, String prompt) {
         if (!AVAILABLE) return "ERROR: local inference engine is unavailable";
         return nativeGenerate(systemPrompt, prompt);
     }
 
     private static native String nativeLoadModel(String path);
+    private static native String nativeLoadAdapter(String path);
     private static native String nativeGenerate(String systemPrompt, String prompt);
     private static native boolean nativeIsLoaded();
 }
