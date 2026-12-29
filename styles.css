@@ -1162,3 +1162,26 @@ textarea {
     grid-template-columns: 1fr;
   }
 }
+
+
+/* QUANTUM AI local model manager */
+.local-model-card {
+  margin: 0 20px 14px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: linear-gradient(145deg, var(--bg-elevated), var(--bg-surface));
+}
+.local-model-head { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; }
+.local-model-head h3 { margin:3px 0 4px; font-size:16px; color:var(--text-primary); }
+.local-model-head p { margin:0; color:var(--text-secondary); font-size:12px; }
+.local-model-kicker { color:var(--accent); font-size:10px; font-weight:800; letter-spacing:.12em; }
+.local-model-badge { flex-shrink:0; padding:5px 8px; border:1px solid var(--border); border-radius:999px; color:var(--text-muted); font-size:9px; font-weight:800; letter-spacing:.04em; }
+.local-model-badge.is-ready { color:var(--ok); border-color:var(--ok); }
+.local-model-details { display:flex; flex-direction:column; gap:3px; margin:14px 0 10px; font-size:12px; }
+.local-model-details span,.local-model-note { color:var(--text-muted); font-size:11px; }
+.local-model-progress { height:6px; overflow:hidden; border-radius:99px; background:var(--bg-subtle); }
+.local-model-progress span { display:block; width:0; height:100%; border-radius:inherit; background:var(--accent); transition:width .2s ease; }
+.local-model-status { margin:10px 0; color:var(--text-secondary); font-size:12px; line-height:1.45; }
+.local-model-actions { display:flex; gap:8px; flex-wrap:wrap; }
+.local-model-note { margin:10px 0 0; line-height:1.45; }
