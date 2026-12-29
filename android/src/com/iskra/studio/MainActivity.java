@@ -41,6 +41,7 @@ public class MainActivity extends Activity {
     private WebView webView;
     private FrameLayout rootLayout;
     private String pendingSaveHtml = null;
+    private ModelStore modelStore;
 
     @SuppressLint({"SetJavaScriptEnabled", "AddJavascriptInterface"})
     @Override
@@ -57,6 +58,7 @@ public class MainActivity extends Activity {
         ));
         setContentView(rootLayout);
 
+        modelStore = new ModelStore(this);
         applySystemBarInsets();
         applyThemeColors("light");
 
@@ -261,6 +263,41 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void setTheme(String theme) {
             runOnUiThread(() -> applyThemeColors(theme));
+        }
+
+        @JavascriptInterface
+        public String getModelStatus() {
+            return modelStore != null ? modelStore.statusJson() : "{\"installed\":false,\"downloading\":false}";
+        }
+
+        @JavascriptInterface
+        public boolean downloadBaseModel() {
+            if (modelStore == null) return false;
+            return modelStore.startDownload(new ModelStore.Listener() {
+                @Override
+                public void onProgress(long downloaded, long total) {
+                    runOnUiThread(() -> {
+                        if (webView != null) webView.evaluateJavascript(
+                            "window.quantumModelProgress && window.quantumModelProgress(" + downloaded + "," + total + ");", null);
+                    });
+                }
+
+                @Override
+                public void onComplete(boolean success, String message) {
+                    runOnUiThread(() -> {
+                        if (webView != null) {
+                            String safeMessage = org.json.JSONObject.quote(message != null ? message : "");
+                            webView.evaluateJavascript(
+                                "window.quantumModelComplete && window.quantumModelComplete(" + success + "," + safeMessage + ");", null);
+                        }
+                    });
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void cancelModelDownload() {
+            if (modelStore != null) modelStore.cancelDownload();
         }
     }
 }
