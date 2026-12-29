@@ -65,6 +65,22 @@ with zipfile.ZipFile(apk_path, "a", compression=zipfile.ZIP_DEFLATED) as zf:
     zf.write(dex_path, "classes.dex")
 PY
 
+NATIVE_LIB="${SCRIPT_DIR}/native/lib/arm64-v8a/libquantum_llama.so"
+if [[ -f "${NATIVE_LIB}" ]]; then
+  python3 - "${BUILD_DIR}/unsigned.apk" "${NATIVE_LIB}" <<'PY'
+import sys, zipfile
+apk_path, native_lib = sys.argv[1], sys.argv[2]
+with zipfile.ZipFile(apk_path, "a", compression=zipfile.ZIP_DEFLATED) as zf:
+    zf.write(native_lib, "lib/arm64-v8a/libquantum_llama.so")
+PY
+  echo "Добавлен локальный AI runtime: arm64-v8a"
+elif [[ "${REQUIRE_NATIVE_ENGINE:-0}" == "1" ]]; then
+  echo "Ошибка: не собран libquantum_llama.so" >&2
+  exit 1
+else
+  echo "Предупреждение: APK собран без локального inference runtime."
+fi
+
 "${BUILD_TOOLS}/zipalign" -f -p 4 "${BUILD_DIR}/unsigned.apk" "${BUILD_DIR}/aligned.apk"
 
 echo "[6/6] Подпись APK (apksigner)..."
