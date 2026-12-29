@@ -14,6 +14,8 @@ static std::mutex g_mutex;
 static llama_model * g_model = nullptr;
 static llama_context * g_ctx = nullptr;
 static const llama_vocab * g_vocab = nullptr;
+static llama_adapter_lora * g_adapter = nullptr;
+static std::string g_adapter_path;
 static bool g_backend_ready = false;
 
 static std::string from_jstring(JNIEnv * env, jstring value) {
@@ -112,6 +114,28 @@ Java_com_iskra_studio_NativeEngine_nativeGenerate(JNIEnv * env, jclass, jstring 
     }
     llama_sampler_free(sampler);
     return env->NewStringUTF(output.c_str());
+}
+
+
+extern "C" JNIEXPORT jstring JNICALL
+Java_com_iskra_studio_NativeEngine_nativeLoadAdapter(JNIEnv * env, jclass, jstring pathValue) {
+    std::lock_guard<std::mutex> lock(g_mutex);
+    if (!g_model || !g_ctx) return env->NewStringUTF("ERROR: load the base model first");
+    const std::string path = from_jstring(env, pathValue);
+    if (path.empty()) return env->NewStringUTF("ERROR: adapter path is empty");
+    if (g_adapter && g_adapter_path == path) return env->NewStringUTF("OK: ZENX adapter already loaded");
+
+    llama_adapter_lora * adapter = llama_adapter_lora_init(g_model, path.c_str());
+    if (!adapter) return env->NewStringUTF("ERROR: failed to load LoRA GGUF adapter");
+    llama_adapter_lora * adapters[] = { adapter };
+    float scales[] = { 1.0f };
+    if (llama_set_adapters_lora(g_ctx, adapters, 1, scales) != 0) {
+        llama_adapter_lora_free(adapter);
+        return env->NewStringUTF("ERROR: failed to apply LoRA adapter");
+    }
+    g_adapter = adapter;
+    g_adapter_path = path;
+    return env->NewStringUTF("OK: ZENX-1 adapter loaded");
 }
 
 extern "C" JNIEXPORT jboolean JNICALL
