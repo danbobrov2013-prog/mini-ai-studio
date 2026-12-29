@@ -22,3 +22,26 @@ body{background:radial-gradient(900px 500px at 10% -10%,rgba(123,92,255,.18),tra
 .zx p{font-size:13px;color:var(--text-muted);overflow-wrap:anywhere}
 .zx a{color:var(--accent)}
 #model-select,label[for=model-select]{display:none}
+
+html .topbar-right #theme-toggle-btn{display:inline-flex!important}
+body,.topbar,.pane,.composer,.msg-bubble,.prompt-card{transition:background-color .35s,color .35s,border-color .35s,transform .2s,box-shadow .2s}
+.msg{animation:q-up .4s cubic-bezier(.2,.9,.3,1.2) both}
+.msg-user{animation-name:q-right}
+.welcome-title,.welcome-subtitle,.prompt-card{animation:q-up .5s ease backwards}
+.prompt-card:nth-child(2){animation-delay:.08s}
+.prompt-card:nth-child(3){animation-delay:.16s}
+.prompt-card:nth-child(4){animation-delay:.24s}
+.brand-mark svg{animation:q-turn 14s linear infinite}
+button{transition:transform .15s,background-color .2s}
+button:active{transform:scale(.94)}
+#theme-toggle-btn:active{transform:rotate(60deg)}
+.q-drawer[open]{animation:q-left .28s ease}
+.q-sheet[open]{animation:q-sheet .3s ease}
+.zx[open],.modal,.toast{animation:q-up .28s ease}
+.q-item{animation:q-up .25s ease backwards}
+@keyframes q-up{from{opacity:0;translate:0 14px}}
+@keyframes q-right{from{opacity:0;translate:30px 0}}
+@keyframes q-left{from{translate:-100% 0}}
+@keyframes q-sheet{from{translate:0 100%}}
+@keyframes q-turn{to{rotate:360deg}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
