@@ -583,27 +583,52 @@
     pending.bubble.innerHTML =
       '<div class="typing-indicator"><span class="typing-dot"></span><span class="typing-dot"></span><span class="typing-dot"></span></div>';
 
-    // Prefer the on-device model whenever the GGUF file and native runtime are present.
-    let localModelReady = false;
-    try {
-      if (window.AndroidBridge && typeof AndroidBridge.getModelStatus === "function"
-          && typeof AndroidBridge.isLocalEngineAvailable === "function"
-          && AndroidBridge.isLocalEngineAvailable()) {
-        localModelReady = !!JSON.parse(AndroidBridge.getModelStatus()).installed;
+    // In the Android APK, never silently pretend the demo engine is the real model.
+    // Tell the user exactly what is missing; use local inference only when both parts exist.
+    const isAndroidApp = !!(window.AndroidBridge && typeof AndroidBridge.getModelStatus === "function");
+    let modelState = null;
+    let nativeEngineAvailable = false;
+    if (isAndroidApp) {
+      try {
+        modelState = JSON.parse(AndroidBridge.getModelStatus());
+        nativeEngineAvailable = typeof AndroidBridge.isLocalEngineAvailable === "function"
+          && AndroidBridge.isLocalEngineAvailable();
+      } catch (_) {
+        modelState = null;
       }
-    } catch (_) { localModelReady = false; }
 
-    if (localModelReady) {
+      if (!nativeEngineAvailable) {
+        const errorText = "В этой сборке QUANTUM AI не найден локальный движок. Установи последнюю версию APK.";
+        messages.push({ role: "assistant", text: errorText, isError: true });
+        pending.bubble.className = "msg-error";
+        pending.bubble.textContent = errorText;
+        saveState();
+        setGenerating(false);
+        scrollChatToBottom();
+        return;
+      }
+
+      if (!modelState || !modelState.installed) {
+        const errorText = "Локальная модель ещё не установлена. Открой Настройки → Локальная модель → «Скачать модель». Нужно около 1,2 ГБ свободного места и интернет для первой загрузки. После загрузки QUANTUM AI сможет отвечать офлайн.";
+        messages.push({ role: "assistant", text: errorText, isError: true });
+        pending.bubble.className = "msg-error";
+        pending.bubble.textContent = errorText;
+        saveState();
+        setGenerating(false);
+        scrollChatToBottom();
+        return;
+      }
+
       try {
         const fullText = await callLocalModel(prompt);
         const generatedHtml = extractHtmlFromText(fullText);
         const cleanSummary = fullText
-          .replace(/```html[\s\S]*?```/gi, "")
-          .replace(/(<!DOCTYPE html[\s\S]*<\/html>)/i, "")
+          .replace(/```html[\\s\\S]*?```/gi, "")
+          .replace(/(<!DOCTYPE html[\\s\\S]*<\\/html>)/i, "")
           .trim();
         const finalText = cleanSummary || (generatedHtml
           ? "Готово! Обновил проект — посмотри результат справа."
-          : "Модель не вернула текстовый ответ.");
+          : "Модель вернула пустой ответ. Попробуй задать вопрос короче.");
         messages.push({ role: "assistant", text: finalText, html: generatedHtml || null });
         pending.bubble.innerHTML = renderSafeMarkdown(finalText);
         if (generatedHtml) {
@@ -613,7 +638,7 @@
         }
         saveState();
       } catch (err) {
-        const errorText = "Ошибка локальной модели: " + err.message;
+        const errorText = "QUANTUM AI: " + err.message;
         messages.push({ role: "assistant", text: errorText, isError: true });
         pending.bubble.className = "msg-error";
         pending.bubble.textContent = errorText;
