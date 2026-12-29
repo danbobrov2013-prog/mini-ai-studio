@@ -71,6 +71,8 @@ public final class ModelStore {
         return json.toString();
     }
 
+    public String getModelPath() { return modelFile.getAbsolutePath(); }
+
     public boolean isInstalled() {
         return modelFile.isFile() && modelFile.length() == EXPECTED_SIZE;
     }
