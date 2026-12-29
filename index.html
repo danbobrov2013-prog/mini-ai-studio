@@ -218,6 +218,28 @@
         </button>
       </div>
 
+      <section class="local-model-card" aria-label="Локальная модель QUANTUM">
+        <div class="local-model-head">
+          <div>
+            <div class="local-model-kicker">ZENX LOCAL ENGINE</div>
+            <h3>Локальная модель</h3>
+            <p>Базовая модель загружается один раз и хранится отдельно от APK.</p>
+          </div>
+          <span class="local-model-badge" id="local-model-badge">НЕ УСТАНОВЛЕНА</span>
+        </div>
+        <div class="local-model-details">
+          <strong>Qwen3 1.7B · Q4_K_M</strong>
+          <span>Около 1,2 ГБ · загрузка с проверкой SHA-256</span>
+        </div>
+        <div class="local-model-progress"><span id="local-model-progress"></span></div>
+        <div class="local-model-status" id="local-model-status">Модель ещё не загружена. Для первого скачивания потребуется интернет и свободное место.</div>
+        <div class="local-model-actions">
+          <button class="btn btn-primary" id="local-model-download" type="button">Скачать модель</button>
+          <button class="btn btn-secondary hidden" id="local-model-cancel" type="button">Остановить</button>
+        </div>
+        <p class="local-model-note">APK-обновления не удаляют эту модель. При удалении самого приложения Android удалит и её. Локальная генерация станет доступна после подключения inference-движка в следующем этапе.</p>
+      </section>
+
       <form class="modal-body" id="settings-form">
         <div class="field">
           <label for="ai-name-input">Имя твоего ИИ</label>
@@ -308,5 +330,83 @@
 
   <script src="templates.js"></script>
   <script src="app.js"></script>
-</body>
+  <script>
+    (function () {
+      const statusEl = document.getElementById("local-model-status");
+      const badgeEl = document.getElementById("local-model-badge");
+      const progressEl = document.getElementById("local-model-progress");
+      const downloadBtn = document.getElementById("local-model-download");
+      const cancelBtn = document.getElementById("local-model-cancel");
+      if (!statusEl || !downloadBtn) return;
+
+      function formatBytes(value) {
+        if (!value) return "0 МБ";
+        return (value / (1024 * 1024)).toFixed(1) + " МБ";
+      }
+      function refreshModelStatus() {
+        if (!window.AndroidBridge || typeof AndroidBridge.getModelStatus !== "function") {
+          statusEl.textContent = "Менеджер локальной модели доступен в Android APK.";
+          downloadBtn.disabled = true;
+          return;
+        }
+        try {
+          const state = JSON.parse(AndroidBridge.getModelStatus());
+          const installed = !!state.installed;
+          const downloading = !!state.downloading;
+          badgeEl.textContent = installed ? "УСТАНОВЛЕНА" : (downloading ? "ЗАГРУЗКА" : "НЕ УСТАНОВЛЕНА");
+          badgeEl.classList.toggle("is-ready", installed);
+          downloadBtn.disabled = installed || downloading;
+          downloadBtn.textContent = installed ? "Модель установлена" : (downloading ? "Загрузка…" : "Скачать модель");
+          cancelBtn.classList.toggle("hidden", !downloading);
+          if (installed) {
+            statusEl.textContent = "Модель сохранена на устройстве (" + formatBytes(state.sizeBytes) + "). Повторная загрузка не требуется.";
+            progressEl.style.width = "100%";
+          } else if (!downloading && state.downloadedBytes > 0) {
+            statusEl.textContent = "Есть частичная загрузка: " + formatBytes(state.downloadedBytes) + ". Её можно продолжить.";
+            progressEl.style.width = (state.progress || 0) + "%";
+          }
+        } catch (error) {
+          statusEl.textContent = "Не удалось прочитать состояние модели.";
+        }
+      }
+
+      window.quantumModelProgress = function (downloaded, total) {
+        const percent = total > 0 ? Math.min(100, downloaded * 100 / total) : 0;
+        progressEl.style.width = percent.toFixed(1) + "%";
+        statusEl.textContent = "Загружено " + formatBytes(downloaded) + " из " + formatBytes(total) + " (" + percent.toFixed(1) + "%).";
+        badgeEl.textContent = "ЗАГРУЗКА";
+        downloadBtn.disabled = true;
+        cancelBtn.classList.remove("hidden");
+      };
+      window.quantumModelComplete = function (success, message) {
+        statusEl.textContent = message || (success ? "Модель готова." : "Загрузка не завершена.");
+        progressEl.style.width = success ? "100%" : "0%";
+        refreshModelStatus();
+        if (!success) statusEl.textContent = message || "Загрузка не завершена. Можно повторить позже.";
+      };
+      downloadBtn.addEventListener("click", function () {
+        if (!window.AndroidBridge || typeof AndroidBridge.downloadBaseModel !== "function") {
+          statusEl.textContent = "Скачивание модели доступно только в Android APK.";
+          return;
+        }
+        const started = AndroidBridge.downloadBaseModel();
+        if (!started) {
+          statusEl.textContent = "Загрузка уже выполняется или не удалось её начать.";
+        } else {
+          statusEl.textContent = "Подключаемся к серверу модели…";
+          refreshModelStatus();
+        }
+      });
+      cancelBtn.addEventListener("click", function () {
+        if (window.AndroidBridge && AndroidBridge.cancelModelDownload) AndroidBridge.cancelModelDownload();
+        statusEl.textContent = "Останавливаем загрузку. Частичный файл сохранится для продолжения.";
+      });
+      const openSettings = document.getElementById("settings-open-btn");
+      const modeButton = document.getElementById("mode-indicator");
+      if (openSettings) openSettings.addEventListener("click", function () { setTimeout(refreshModelStatus, 100); });
+      if (modeButton) modeButton.addEventListener("click", function () { setTimeout(refreshModelStatus, 100); });
+      refreshModelStatus();
+    })();
+  </script>
+  </body>
 </html>
