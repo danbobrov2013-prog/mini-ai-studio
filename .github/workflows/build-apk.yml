@@ -37,10 +37,37 @@ jobs:
             "${SDK_ROOT}/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0"
           fi
 
+      - name: Set up Android NDK and CMake
+        run: |
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT}}"
+          yes | "${SDK_ROOT}/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null || true
+          "${SDK_ROOT}/cmdline-tools/latest/bin/sdkmanager" "ndk;27.2.12479018" "cmake;3.22.1"
+
+      - name: Build llama.cpp for Android arm64
+        run: |
+          mkdir -p .deps
+          git clone --depth 1 https://github.com/ggml-org/llama.cpp.git .deps/llama.cpp
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT}}"
+          export ANDROID_NDK="${SDK_ROOT}/ndk/27.2.12479018"
+          CMAKE="${SDK_ROOT}/cmake/3.22.1/bin/cmake"
+          "${CMAKE}" -S android/native -B android/native/build \
+            -DCMAKE_TOOLCHAIN_FILE="${ANDROID_NDK}/build/cmake/android.toolchain.cmake" \
+            -DANDROID_ABI=arm64-v8a \
+            -DANDROID_PLATFORM=android-24 \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DLLAMA_CPP_DIR="${GITHUB_WORKSPACE}/.deps/llama.cpp" \
+            -DGGML_NATIVE=OFF \
+            -DGGML_OPENMP=OFF \
+            -DGGML_LLAMAFILE=OFF \
+            -DLLAMA_OPENSSL=OFF
+          "${CMAKE}" --build android/native/build --config Release --parallel 2
+          mkdir -p android/native/lib/arm64-v8a
+          cp android/native/build/libquantum_llama.so android/native/lib/arm64-v8a/libquantum_llama.so
+
       - name: Build & sign APK
         run: |
           chmod +x android/build-apk.sh
-          ./android/build-apk.sh
+          REQUIRE_NATIVE_ENGINE=1 ./android/build-apk.sh
           cp android/build/quantum-ai.apk quantum-ai.apk
 
       - name: Upload APK artifact
