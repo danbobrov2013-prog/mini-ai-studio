@@ -1,9 +1,24 @@
-:root{--bg-app:#f7f8fc;--bg-surface:#fff;--bg-subtle:#eceef8;--bg-elevated:#fff;--bg-stage:#eceef6}
-:root[data-theme=dark]{--bg-app:#12131a;--bg-surface:#1b1d27;--bg-subtle:#252836;--bg-elevated:#20222e;--bg-stage:#0d0e14}
-.composer{border-radius:24px;box-shadow:0 8px 30px rgba(50,50,130,.12)}
+:root,:root[data-theme=light]{--bg-app:#f5f6fc;--bg-surface:#fff;--bg-subtle:#eceefa;--bg-elevated:#fff;--bg-stage:#e9ebf7;--border:#e1e3f2;--border-strong:#c9ccE6;--accent:#5b45f0;--accent-hover:#4833d6;--accent-soft:#ece9ff;--accent-text:#fff}
+:root[data-theme=dark]{--bg-app:#0b0c14;--bg-surface:#141624;--bg-subtle:#1f2235;--bg-elevated:#191c2d;--bg-stage:#08090f;--border:#282c44;--border-strong:#3a3f60;--accent:#8b7bff;--accent-hover:#a094ff;--accent-soft:#25214a;--accent-text:#0b0c14}
+body{background:radial-gradient(900px 500px at 10% -10%,rgba(123,92,255,.18),transparent),radial-gradient(700px 500px at 100% 0,rgba(0,200,255,.12),transparent),var(--bg-app)}
+.topbar{backdrop-filter:blur(14px)}
+.brand-mark,.btn-primary,.msg-user .msg-bubble{background:linear-gradient(135deg,#6a4cf5,#2f7df6);color:#fff}
+.brand-title::after{content:'by ZENX';margin-left:8px;font-size:10px;font-weight:600;color:var(--text-muted);white-space:nowrap}
+.welcome-title{font-size:clamp(26px,4vw,38px);background:linear-gradient(90deg,#7b5cff,#1fa2e0);-webkit-background-clip:text;background-clip:text;color:transparent}
+.prompt-card{border-radius:18px;transition:transform .2s,box-shadow .2s}
+.prompt-card:hover{transform:translateY(-3px);box-shadow:0 12px 28px rgba(91,69,240,.2)}
+.composer{border-radius:24px;box-shadow:0 8px 30px rgba(60,50,160,.14)}
 .btn{border-radius:999px}
+.modal{border-radius:22px}
 .nova-bar{display:flex;gap:8px;align-items:center;overflow-x:auto;padding:4px 2px 10px}
-.nova-bar button{flex:none;display:grid;text-align:left;padding:7px 14px;border-radius:14px;border:1px solid rgba(120,120,160,.3);background:var(--bg-surface);color:var(--text-primary);font:inherit;font-size:13px;cursor:pointer}
+.nova-bar button{flex:none;display:grid;text-align:left;padding:7px 14px;border-radius:14px;border:1px solid var(--border-strong);background:var(--bg-surface);color:var(--text-primary);font:inherit;font-size:13px;cursor:pointer}
 .nova-bar small{color:var(--text-muted);font-size:11px}
-.nova-bar button[aria-pressed=true]{border-color:#5b4cf0;box-shadow:0 0 0 2px #5b4cf0}
+.nova-bar button[aria-pressed=true]{border-color:var(--accent);background:var(--accent-soft)}
 .nova-bar span{flex:none;font-size:12px;color:var(--text-muted)}
+.zx{margin:auto;width:min(440px,92vw);max-height:85vh;border:1px solid var(--border);border-radius:22px;padding:20px;background:var(--bg-surface);color:var(--text-primary)}
+.zx::backdrop{background:rgba(5,5,15,.6)}
+.zx input{width:100%;box-sizing:border-box;margin:4px 0 8px;padding:10px 12px;border-radius:12px;border:1px solid var(--border-strong);background:var(--bg-subtle);color:inherit;font:inherit}
+.zx div{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.zx p{font-size:13px;color:var(--text-muted);overflow-wrap:anywhere}
+.zx a{color:var(--accent)}
+#model-select,label[for=model-select]{display:none}
