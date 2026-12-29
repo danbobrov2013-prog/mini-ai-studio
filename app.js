@@ -623,8 +623,8 @@
         const fullText = await callLocalModel(prompt);
         const generatedHtml = extractHtmlFromText(fullText);
         const cleanSummary = fullText
-          .replace(/```html[\\s\\S]*?```/gi, "")
-          .replace(/(<!DOCTYPE html[\\s\\S]*<\\/html>)/i, "")
+          .replace(/```html[\s\S]*?```/gi, "")
+          .replace(/(<!DOCTYPE html[\s\S]*<\/html>)/i, "")
           .trim();
         const finalText = cleanSummary || (generatedHtml
           ? "Готово! Обновил проект — посмотри результат справа."
