@@ -1,0 +1,8 @@
+torch
+transformers
+peft
+bitsandbytes
+datasets
+accelerate
+safetensors
+huggingface_hub
