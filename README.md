@@ -1,115 +1,94 @@
 <div align="center">
 
-# Искра AI
+# QUANTUM AI
 
-**Личный ИИ-конструктор сайтов для браузера и Android**
+**AI-платформа от ZENX Technologies**
 
-Общайся с ИИ в чате — и сразу получай готовый адаптивный сайт с живым предпросмотром, редактором кода и экспортом в `index.html`.
+Личное AI-пространство для общения с моделью, работы с кодом и создания проектов на Android и в браузере.
 
-[![Скачать APK](https://img.shields.io/badge/Android_APK-Скачать_v1.0.0-0F766E?style=for-the-badge&logo=android&logoColor=white)](https://github.com/danbobrov2013-prog/mini-ai-studio/releases/latest/download/iskra-ai.apk)
-[![Открыть онлайн](https://img.shields.io/badge/Веб--версия-GitHub_Pages-18181B?style=for-the-badge&logo=githubpages&logoColor=white)](https://danbobrov2013-prog.github.io/mini-ai-studio/)
+![Android](https://img.shields.io/badge/Android-7.0%2B-3DDC84?style=flat-square&logo=android&logoColor=white)
+![Brand](https://img.shields.io/badge/Brand-ZENX%20Technologies-8B5CF6?style=flat-square)
+![Status](https://img.shields.io/badge/Status-Development-orange?style=flat-square)
 
-![Android 7.0+](https://img.shields.io/badge/Android-7.0%2B-3DDC84?style=flat-square&logo=android&logoColor=white)
-![Размер APK](https://img.shields.io/badge/APK-~54_KB-0F766E?style=flat-square)
-![Модель](https://img.shields.io/badge/Gemini-gemini--helium-4285F4?style=flat-square&logo=googlegemini&logoColor=white)
-![Стек](https://img.shields.io/badge/Стек-HTML%20%7C%20CSS%20%7C%20JS-E34F26?style=flat-square)
+**YOUR AI. YOUR WORKSPACE.**
 
 </div>
 
 ---
 
-## Быстрый старт
+## О проекте
 
-| Способ | Как открыть |
-| :--- | :--- |
-| **Android (APK)** | Скачай [`iskra-ai.apk`](https://github.com/danbobrov2013-prog/mini-ai-studio/releases/latest/download/iskra-ai.apk) со страницы [Releases](https://github.com/danbobrov2013-prog/mini-ai-studio/releases/latest) и установи на телефон |
-| **Онлайн в браузере** | Открой [danbobrov2013-prog.github.io/mini-ai-studio](https://danbobrov2013-prog.github.io/mini-ai-studio/) |
-| **Локально на ПК** | Открой `index.html` в любом браузере (или запусти `python3 -m http.server 8080`) |
+QUANTUM AI — самостоятельный продукт ZENX Technologies. Репозиторий ранее назывался Mini AI Studio / Искра AI; текущая задача — превратить существующий Android-проект в полноценную AI-платформу с локальным inference.
 
----
+## Текущий статус — важно
 
-## Возможности
+Текущая основа проекта содержит веб-интерфейс и Android WebView-оболочку. В исходной версии был режим демо и подключение Gemini API по пользовательскому ключу.
 
-| Функция | Демо-режим (без ключа) | Gemini API (свой ключ) |
-| :--- | :---: | :---: |
-| Работает сразу без настройки и интернета | ✅ | — |
-| 5 интерактивных шаблонов (кофейня, визитка, кликер, To-Do, лендинг) | ✅ | ✅ |
-| Правки в чате (*«тёмная тема»*, *«цвет на зелёный»*, *«заголовок на ...»*) | ✅ | ✅ |
-| Любые сайты, мини-игры, калькуляторы и свободный диалог | — | ✅ |
-| Потоковый вывод ответов (`v1beta/interactions`) | — | ✅ |
-| Живое превью (ПК / телефон) и ручное редактирование кода | ✅ | ✅ |
-| Скачать `index.html`, скопировать или поделиться | ✅ | ✅ |
-| Светлая и тёмная темы, своё имя ИИ и System Prompt | ✅ | ✅ |
+**Локальная модель ZENX-1 ещё не встроена в этот commit.** Мы не выдаём демо-ответы или Gemini API за собственную модель.
 
----
+## Целевая архитектура
 
-## Установка APK на Android
+- Android APK: Kotlin/Java оболочка и интерфейс.
+- Local inference: llama.cpp через Android NDK/JNI.
+- Model format: GGUF.
+- Base model: открытая модель с лицензией, разрешающей выбранное использование.
+- ZENX-1: собственный LoRA/QLoRA адаптер, обученный на подготовленном датасете.
+- Model storage: базовые веса хранятся отдельно от APK.
+- Model updates: обновление приложения не удаляет загруженную модель; адаптеры и manifest обновляются независимо.
+- Chat history: локальное хранение на устройстве.
 
-1. Скачай файл **`iskra-ai.apk`** по кнопке выше или из раздела [Releases](https://github.com/danbobrov2013-prog/mini-ai-studio/releases/latest).
-2. Нажми на скачанный файл в уведомлениях или папке **Загрузки**.
-3. Если Android попросит, разреши установку приложений из этого источника (браузер / «Файлы»).
-4. Нажми **Установить** и открой **Искра AI** — Демо-режим работает сразу, даже без интернета!
+## План разработки
 
-> В APK кнопка **«Скачать HTML»** открывает системный выбор папки на телефоне, **«Открыть»** вызывает меню «Поделиться», а строка состояния автоматически подстраивается под светлую или тёмную тему приложения.
->
-> *Совет:* APK подписывается отладочным ключом при сборке в CI/скрипте — если Android предупредит об обновлении поверх старой версии, просто удали старую и поставь новую (либо укажи свой постоянный `KEYSTORE_PATH` в переменных окружения).
+1. Ребрендинг существующего приложения в QUANTUM AI.
+2. Подключение локального движка llama.cpp и проверка реальной генерации.
+3. Однократная загрузка GGUF-модели с проверкой SHA-256 и возобновлением загрузки.
+4. Постоянное хранение модели вне каталога APK и миграция настроек/истории.
+5. Подготовка собственного датасета и обучение ZENX-1 через LoRA/QLoRA.
+6. Загрузка адаптеров отдельно от базовой модели.
+7. Тестирование офлайн-режима и выпуск APK.
 
----
+## Сборка Android APK
 
-## Как подключить настоящий ИИ (Gemini API)
-
-1. Создай API-ключ в [Google AI Studio](https://aistudio.google.com/apikey).
-2. В **Искра AI** нажми **Настройки** (в правом верхнем углу).
-3. Переключи режим на **Gemini API**.
-4. Вставь ключ, выбери модель (рекомендуется **`gemini-helium`**) и нажми **Проверить ключ**.
-5. Нажми **Сохранить**.
-
-> **Безопасность:** ключ хранится **только локально** в `localStorage` твоего браузера или приложения. Никогда не добавляй его в код и не публикуй на GitHub.
-
----
-
-## Сборка APK из исходников
-
-Для локальной сборки не нужен даже Gradle — достаточно JDK 21 и Android SDK (`android-35` + `build-tools 35.0.0`):
+Для сборки используется:
 
 ```bash
 chmod +x android/build-apk.sh
 ./android/build-apk.sh
 ```
 
-Готовый подписанный файл появится по пути:
+Готовый файл: `android/build/quantum-ai.apk`.
 
-```text
-android/build/iskra-ai.apk
-```
-
----
-
-## Структура проекта
+## Структура текущего проекта
 
 ```text
 mini-ai-studio/
-├── index.html                  # Разметка веб-студии и окна настроек
-├── styles.css                  # Стили, светлая/тёмная темы и адаптив
-├── templates.js                # Офлайн Демо-движок и 5 готовых шаблонов
-├── app.js                      # Чат, превью, редактор, Gemini API и AndroidBridge
-├── android/                    # Нативная Android WebView-оболочка (~54 KB APK)
+├── index.html
+├── styles.css
+├── templates.js
+├── app.js
+├── nova.js
+├── nova.css
+├── android/
 │   ├── AndroidManifest.xml
-│   ├── build-apk.sh            # Быстрая сборка через aapt2 + javac + d8 + apksigner
-│   ├── res/                    # Адаптивная иконка, темы и ресурсы
-│   └── src/com/iskra/studio/
-│       └── MainActivity.java   # WebView, edge-to-edge, сохранение HTML, темы
-├── .github/workflows/
-│   ├── pages.yml               # Автодеплой веб-версии на GitHub Pages
-│   └── build-apk.yml           # Автосборка и публикация Android APK
-└── README.md
+│   ├── build-apk.sh
+│   ├── res/
+│   └── src/com/iskra/studio/MainActivity.java
+└── .github/workflows/
+    ├── pages.yml
+    └── build-apk.yml
 ```
 
----
+## Принцип обновления модели
 
-## Идеи для развития
+- APK и модель — отдельные компоненты.
+- Повторная установка/обновление APK не должна повторно скачивать базовые веса.
+- Каждая модель описывается manifest-файлом с версией, URL, размером, SHA-256 и совместимостью.
+- Новые LoRA-адаптеры загружаются отдельно; базовая модель остаётся на устройстве.
+- Новая базовая модель требует отдельной загрузки — изменение базовых весов нельзя получить без передачи новых данных.
 
-- История версий сайта с откатом на предыдущий шаг.
-- Экспорт сразу в несколько файлов (`index.html`, `style.css`, `script.js`).
-- Свой сервер-прокси (например, Cloudflare Workers / Firebase Functions) для работы без ручного ввода ключа.
-- Постоянный релизный keystore через GitHub Secrets для бесшовного обновления APK.
+## Бренд
+
+**QUANTUM AI**  
+ZENX Technologies  
+Black / violet neon visual identity.
+
