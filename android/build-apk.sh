@@ -2,7 +2,7 @@
 set -euo pipefail
 
 # ============================================================
-# Сборка Android APK «Искра AI» без Gradle (быстро и надёжно)
+# Сборка Android APK «QUANTUM AI» без Gradle (быстро и надёжно)
 # Требуются: Android SDK (android-35 + build-tools 35.0.0), JDK 17/21
 # ============================================================
 
@@ -10,7 +10,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
 BUILD_DIR="${SCRIPT_DIR}/build"
 ASSETS_DIR="${BUILD_DIR}/assets/www"
-OUT_APK="${BUILD_DIR}/iskra-ai.apk"
+OUT_APK="${BUILD_DIR}/quantum-ai.apk"
 
 SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/opt/android-sdk}}"
 BUILD_TOOLS_VERSION="${BUILD_TOOLS_VERSION:-35.0.0}"
@@ -34,7 +34,7 @@ mkdir -p "${ASSETS_DIR}" "${BUILD_DIR}/gen" "${BUILD_DIR}/classes" "${BUILD_DIR}
 
 cp "${ROOT_DIR}/index.html" "${ROOT_DIR}/styles.css" "${ROOT_DIR}/templates.js" "${ROOT_DIR}/app.js" "${ASSETS_DIR}/"
 cp "${ROOT_DIR}/nova.js" "${ROOT_DIR}/nova.css" "${ASSETS_DIR}/"
-sed -i 's/Искра AI/Nova AI/g; s/Искра/Nova/g' "${ASSETS_DIR}/index.html" "${ASSETS_DIR}/app.js" "${ASSETS_DIR}/templates.js"
+sed -i 's/QUANTUM AI/QUANTUM AI/g; s/QUANTUM/QUANTUM/g' "${ASSETS_DIR}/index.html" "${ASSETS_DIR}/app.js" "${ASSETS_DIR}/templates.js"
 sed -i 's|</head>|<link rel="stylesheet" href="nova.css"></head>|; s|<script src="app.js"></script>|<script src="app.js"></script><script src="nova.js"></script>|' "${ASSETS_DIR}/index.html"
 
 echo "[2/6] Компиляция ресурсов (aapt2 compile)..."
@@ -82,7 +82,7 @@ if [[ ! -f "${KEYSTORE_PATH}" ]]; then
     -keyalg RSA \
     -keysize 2048 \
     -validity 10000 \
-    -dname "CN=Iskra AI,O=MiniAIStudio,C=UA" \
+    -dname "CN=QUANTUM AI,O=ZENX Technologies,C=UA" \
     >/dev/null 2>&1
 fi
 
