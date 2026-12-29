@@ -320,6 +320,12 @@ public class MainActivity extends Activity {
                             throw new IllegalStateException(loadResult != null ? loadResult : "Не удалось загрузить модель.");
                         }
                     }
+                    if (modelStore.hasAdapter()) {
+                        String adapterResult = NativeEngine.loadAdapter(modelStore.getAdapterPath());
+                        if (adapterResult == null || !adapterResult.startsWith("OK:")) {
+                            throw new IllegalStateException(adapterResult != null ? adapterResult : "Не удалось загрузить адаптер ZENX-1.");
+                        }
+                    }
                     result = NativeEngine.generate(systemPrompt, prompt);
                     if (result == null || result.startsWith("ERROR:")) {
                         throw new IllegalStateException(result != null ? result : "Модель не вернула ответ.");
