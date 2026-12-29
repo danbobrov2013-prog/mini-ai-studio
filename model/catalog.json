@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "product": "QUANTUM AI",
+  "publisher": "ZENX Technologies",
+  "modelId": "zenx-base-qwen3-1.7b-q4km",
+  "displayName": "Qwen3 1.7B Q4_K_M base",
+  "fileName": "zenx-base-qwen3-1.7b-q4_k_m.gguf",
+  "format": "GGUF",
+  "quantization": "Q4_K_M",
+  "sizeBytes": 1282439552,
+  "sha256": "b7a7dfc98e59b4ceb2abaa822c683ec9c2471ff4c54db7536eaa5008c38432af",
+  "downloadUrl": "https://huggingface.co/tauqir02/Qwen3-1.7B-GGUF/resolve/main/Qwen3-1.7B-Q4_K_M.gguf",
+  "license": "Apache-2.0 (verify upstream model card before redistribution)",
+  "role": "base-model",
+  "note": "This is an upstream base model, not a ZENX-trained model. ZENX-1 will be a separately trained adapter or merged derivative."
+}
