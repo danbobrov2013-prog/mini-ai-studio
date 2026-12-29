@@ -101,6 +101,8 @@ public final class ModelStore {
 
     private void download(Listener listener) {
         HttpURLConnection connection = null;
+        boolean success = false;
+        String completionMessage = "Неизвестная ошибка загрузки.";
         try {
             if (!DOWNLOAD_URL.startsWith("https://")) throw new IllegalArgumentException("Разрешены только HTTPS-ссылки.");
             long offset = partialFile.exists() ? partialFile.length() : 0;
@@ -158,14 +160,16 @@ public final class ModelStore {
             }
             if (modelFile.exists() && !modelFile.delete()) throw new IllegalStateException("Не удалось заменить старую модель.");
             if (!partialFile.renameTo(modelFile)) throw new IllegalStateException("Не удалось сохранить модель.");
-            listener.onComplete(true, "Модель загружена и проверена.");
+            success = true;
+            completionMessage = "Модель загружена и проверена.";
         } catch (InterruptedException e) {
-            listener.onComplete(false, e.getMessage());
+            completionMessage = e.getMessage();
         } catch (Exception e) {
-            listener.onComplete(false, e.getMessage() != null ? e.getMessage() : "Ошибка загрузки модели.");
+            completionMessage = e.getMessage() != null ? e.getMessage() : "Ошибка загрузки модели.";
         } finally {
             if (connection != null) connection.disconnect();
             downloading = false;
+            listener.onComplete(success, completionMessage);
         }
     }
 
