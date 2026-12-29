@@ -541,9 +541,16 @@
         reject(new Error("Локальная генерация превысила лимит ожидания."));
       }, 300000);
       localModelRequests.set(requestId, { resolve, reject, timeout });
+      const history = messages.slice(-9, -1)
+        .map((item) => (item.role === "user" ? "Пользователь: " : "QUANTUM AI: ") + String(item.text || "").slice(0, 1600))
+        .join("\n");
+      const projectContext = currentHtml
+        ? "\n\nТекущий код проекта (сокращённый контекст):\n\`\`\`html\n" + currentHtml.slice(0, 7000) + "\n\`\`\`"
+        : "";
+      const contextualPrompt = (history ? history + "\n\n" : "") + prompt + projectContext;
       const started = AndroidBridge.generateLocal(
         requestId,
-        prompt,
+        contextualPrompt,
         (settings.systemPrompt || DEFAULT_SYSTEM_PROMPT) + SITE_BUILDER_PROTOCOL + "\n\nОтвечай на русском, если пользователь не попросил другой язык. Не показывай служебные токены."
       );
       if (!started) {
