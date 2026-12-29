@@ -49,8 +49,8 @@ Java_com_iskra_studio_NativeEngine_nativeLoadModel(JNIEnv * env, jclass, jstring
 
     llama_context_params context_params = llama_context_default_params();
     context_params.n_ctx = 2048;
-    context_params.n_batch = 512;
-    context_params.n_threads = std::max(2, (int) std::thread::hardware_concurrency() - 2);
+    context_params.n_batch = 128;
+    context_params.n_threads = std::max(2, std::min(4, (int) std::thread::hardware_concurrency() - 1));
     context_params.n_threads_batch = context_params.n_threads;
     g_ctx = llama_init_from_model(g_model, context_params);
     if (!g_ctx) {
@@ -76,7 +76,7 @@ Java_com_iskra_studio_NativeEngine_nativeGenerate(JNIEnv * env, jclass, jstring 
     const std::string prompt =
         "<|im_start|>system\n" + (system.empty() ? "Ты QUANTUM AI — локальный AI-ассистент ZENX Technologies. Отвечай ясно и полезно." : system) +
         "<|im_end|>\n<|im_start|>user\n" + user +
-        "<|im_end|>\n<|im_start|>assistant\n";
+        "<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n";
 
     const int32_t needed = -llama_tokenize(g_vocab, prompt.c_str(), (int32_t) prompt.size(), nullptr, 0, true, true);
     if (needed <= 0 || needed > 1800) {
@@ -94,8 +94,8 @@ Java_com_iskra_studio_NativeEngine_nativeGenerate(JNIEnv * env, jclass, jstring 
     }
 
     llama_sampler * sampler = llama_sampler_chain_init(llama_sampler_chain_default_params());
-    llama_sampler_chain_add(sampler, llama_sampler_init_top_k(40));
-    llama_sampler_chain_add(sampler, llama_sampler_init_top_p(0.90f, 1));
+    llama_sampler_chain_add(sampler, llama_sampler_init_top_k(20));
+    llama_sampler_chain_add(sampler, llama_sampler_init_top_p(0.80f, 1));
     llama_sampler_chain_add(sampler, llama_sampler_init_temp(0.70f));
     llama_sampler_chain_add(sampler, llama_sampler_init_dist(LLAMA_DEFAULT_SEED));
 
