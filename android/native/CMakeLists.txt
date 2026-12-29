@@ -1,0 +1,25 @@
+cmake_minimum_required(VERSION 3.22.1)
+project(quantum_llama_android LANGUAGES C CXX)
+
+if(NOT DEFINED LLAMA_CPP_DIR)
+    message(FATAL_ERROR "LLAMA_CPP_DIR must point to a llama.cpp checkout")
+endif()
+
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(LLAMA_BUILD_TESTS OFF CACHE BOOL "" FORCE)
+set(LLAMA_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
+set(LLAMA_BUILD_SERVER OFF CACHE BOOL "" FORCE)
+set(LLAMA_BUILD_COMMON OFF CACHE BOOL "" FORCE)
+set(BUILD_SHARED_LIBS OFF CACHE BOOL "" FORCE)
+set(GGML_NATIVE OFF CACHE BOOL "" FORCE)
+set(GGML_OPENMP OFF CACHE BOOL "" FORCE)
+set(GGML_LLAMAFILE OFF CACHE BOOL "" FORCE)
+set(LLAMA_CURL OFF CACHE BOOL "" FORCE)
+set(LLAMA_OPENSSL OFF CACHE BOOL "" FORCE)
+
+add_subdirectory("${LLAMA_CPP_DIR}" llama.cpp EXCLUDE_FROM_ALL)
+
+add_library(quantum_llama SHARED quantum_jni.cpp)
+target_include_directories(quantum_llama PRIVATE "${LLAMA_CPP_DIR}/include")
+target_link_libraries(quantum_llama PRIVATE llama android log)
