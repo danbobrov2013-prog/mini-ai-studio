@@ -73,6 +73,16 @@ public final class ModelStore {
 
     public String getModelPath() { return modelFile.getAbsolutePath(); }
 
+    public String getAdapterPath() {
+        File adapters = new File(baseDir.getParentFile(), "adapters");
+        if (!adapters.exists()) adapters.mkdirs();
+        return new File(adapters, "zenx-1-adapter.gguf").getAbsolutePath();
+    }
+
+    public boolean hasAdapter() {
+        return new File(getAdapterPath()).isFile();
+    }
+
     public boolean isInstalled() {
         return modelFile.isFile() && modelFile.length() == EXPECTED_SIZE;
     }
